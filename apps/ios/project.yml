@@ -1,0 +1,17 @@
+name: MOVIQUBE
+targets:
+  MOVIQUBE:
+    type: application
+    platform: iOS
+    deploymentTarget: "17.0"
+    sources: [MOVIQUBE]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: local.moviqube.dev
+        SWIFT_VERSION: "5.0"
+    info:
+      path: Generated/Info.plist
+      properties:
+        UILaunchScreen: {}
+        NSAppTransportSecurity:
+          NSAllowsLocalNetworking: true

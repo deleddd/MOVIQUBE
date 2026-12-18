@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'self'"
+    />
+    <title>MOVIQUBE — Мой переезд</title>
+    <link rel="stylesheet" href="/style.css" />
+    <script defer src="/app.js"></script>
+    <script defer src="/listings.js"></script>
+    <script defer src="/boxes.js"></script>
+    <script defer src="/scan.js"></script>
+    <script defer src="/plan.js"></script>
+  </head>
+  <body>
+    <template id="logo"
+      ><div class="brand">
+        <svg
+          width="37"
+          height="40"
+          viewBox="0 0 40 42"
+          fill="#345df6"
+          stroke="white"
+          stroke-width="1.7"
+          stroke-linejoin="round"
+        >
+          <path
+            d="M20 1 39 11 20 21 1 11Z M1 11v20l19 10V21Z M39 11v20L20 41V21Z"
+          />
+          <path d="m10 6 19 10v9" fill="none" /></svg
+        >MOVIQUBE
+      </div></template
+    >
+    <main id="root"></main>
+    <dialog><form id="modal"></form></dialog>
+    <div id="wait" role="status" hidden>Загрузка…</div>
+  </body>
+</html>

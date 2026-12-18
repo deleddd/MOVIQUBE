@@ -1,0 +1,32 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: moviqube
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-local_only}
+    ports: ["127.0.0.1:55432:5432"]
+    volumes: ["data:/var/lib/postgresql/data"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d moviqube"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+  api:
+    build:
+      context: .
+    ports: ["127.0.0.1:8000:8000"]
+    environment:
+      PGHOST: db
+      MOVIQUBE_PUBLIC_URL: ${MOVIQUBE_PUBLIC_URL:-}
+      PGPORT: "5432"
+      PGPASSWORD: ${POSTGRES_PASSWORD:-local_only}
+    healthcheck:
+      test: ["CMD", ".venv/bin/python", "-c", "from urllib.request import urlopen; urlopen('http://127.0.0.1:8000/health',timeout=3)"]
+      interval: 3s
+      timeout: 5s
+      retries: 30
+    depends_on:
+      db:
+        condition: service_healthy
+volumes:
+  data:
