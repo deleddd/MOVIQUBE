@@ -1,5 +1,12 @@
 services:
+  model-setup:
+    secrets: [ca]
+    environment:
+      SSL_CERT_FILE: /run/secrets/ca
   api:
+    environment:
+      SSL_CERT_FILE: /run/secrets/ca
+    secrets: [ca]
     build:
       secrets: [ca]
 secrets:

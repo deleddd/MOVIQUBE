@@ -24,6 +24,7 @@ const destination = (b) =>
 function renderPacking() {
   $("#tabs").innerHTML =
     btn("overview", "Обзор", tab === "overview" ? "primary" : "") +
+    btn("assistant", "✦ Ассистент", tab === "assistant" ? "primary" : "") +
     btn("scans", "Съёмка", tab === "scans" ? "primary" : "") +
     btn(
       "inventory",
@@ -35,6 +36,8 @@ function renderPacking() {
       "Коробки · " + boxes.length,
       tab === "packing" ? "primary" : "",
     );
+  $("#assistant").hidden = tab !== "assistant";
+  if (tab === "assistant") renderAssistant();
   $("#scans").hidden = tab !== "scans";
   if (tab === "scans") startScans();
   else stopScans();
@@ -144,6 +147,7 @@ document.addEventListener("click", (e) => {
   switch (action) {
     case "packing":
     case "overview":
+    case "assistant":
     case "scans":
     case "inventory":
       tab = action;

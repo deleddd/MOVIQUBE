@@ -64,6 +64,16 @@ async function api(path, method = "GET", body) {
   if (res.status === 204) return;
   const data = await res.json();
   if (res.ok) return data;
+  if (data.detail === "paid_disabled")
+    throw Error("Платный запрос не разрешён. Проверьте настройки GPT.");
+  if (data.detail === "local_unavailable")
+    throw Error(
+      "Qwen пока недоступна. Проверьте запуск контейнера assistant. Платный запрос не отправлялся.",
+    );
+  if (data.detail === "gpt_unavailable")
+    throw Error(
+      "Нет ответа GPT. Проверьте доступ к модели, сеть и квоту OpenAI.",
+    );
   if (res.status === 401 && sessionStorage.token) {
     reset();
     throw Error("Сессия истекла. Войдите снова.");
@@ -132,6 +142,7 @@ async function run(fn) {
 }
 function reset() {
   resetScans();
+  clearConversation();
   boxes = [];
   tab = "overview";
   sessionStorage.removeItem("token");
@@ -176,6 +187,7 @@ async function load(id = project?.id) {
   }
   if (project?.id !== next?.id) {
     resetScans();
+    clearConversation();
     tab = "overview";
     month = null;
     selectedDay = null;
@@ -198,7 +210,7 @@ function dashboard() {
  )
    .map(([v, t]) => option(v, t))
    .join("")}</select></div>
- <div class="list"></div></section><section id="scans" hidden></section><section id="packing" hidden></section>`
+ <div class="list"></div></section><section id="assistant" hidden></section><section id="scans" hidden></section><section id="packing" hidden></section>`
      : ""
  }</section>`;
   if (project) {

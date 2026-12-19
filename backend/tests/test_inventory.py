@@ -516,3 +516,104 @@ def test_listing(catalog):
     assert c.patch(path + "/listing", json=draft).status_code == 409
     active = c.get(path + "/actions").json()["active"]
     assert active["listing_text"] == draft["text"] and active["status"] == "DRAFT"
+
+
+def test_project_assistant(catalog, monkeypatch):
+    import httpx
+
+    c, project, _, path = catalog
+    chat = project + "/assistant"
+    other = account(c, "guest")
+    calls = []
+
+    def offline(url, **kwargs):
+        calls.append(url)
+        raise httpx.ConnectError("offline")
+
+    monkeypatch.setattr(httpx, "post", offline)
+    question = {"question": "Где мой чайник?"}
+    assert c.post(chat, json=question, headers=other).status_code == 404
+    assert "Кухня" in c.post(chat, json=question).json()["text"]
+    assert "нет" in c.post(chat, json={"question": "Где компьютер?"}).json()["text"]
+    assert (
+        "каталоге: 1" in c.post(chat, json={"question": "Мой прогресс"}).json()["text"]
+    )
+    assert c.patch(path, json={"version": 1, "room_id": None}).status_code == 200
+    assert "место неизвестно" in c.post(chat, json=question).json()["text"]
+    assert (
+        "на ребро"
+        in c.post(chat, json={"question": "Как упаковать посуду?"}).json()["text"]
+    )
+    assert (
+        "ключи"
+        in c.post(chat, json={"question": "Что взять в первый день?"}).json()["text"]
+    )
+    assert not calls
+    assert c.post(chat, json={"question": "Как упаковать книги?"}).status_code == 502
+    assert len(calls) == 1 and calls[0].endswith("/v1/chat/completions")
+    assert c.post(chat, json={"question": "  "}).status_code == 422
+
+
+def test_paid_consent(catalog, monkeypatch):
+    import httpx
+
+    c, project, _, path = catalog
+    chat = project + "/assistant"
+    owner = c.get("/api/v1/users/me").json()["id"]
+    calls = []
+
+    def reply(url, **kwargs):
+        calls.append((url, kwargs["json"]))
+        return httpx.Response(
+            200,
+            request=httpx.Request("POST", url),
+            json={
+                "status": "completed",
+                "output": [
+                    {
+                        "type": "message",
+                        "content": [{"type": "output_text", "text": "Ответ"}],
+                    }
+                ],
+            },
+        )
+
+    monkeypatch.setattr(httpx, "post", reply)
+    monkeypatch.setenv("OPENAI_API_KEY", "test-only")
+    monkeypatch.setenv("MOVIQUBE_AI_USER_ID", "")
+    data = {
+        "provider": "gpt",
+        "question": "Как переехать?",
+        "paid_consent": True,
+        "previous": "secret",
+    }
+    assert c.post(chat, json=data).status_code == 403
+    monkeypatch.setenv("MOVIQUBE_AI_USER_ID", owner)
+    assert c.post(chat, json={**data, "paid_consent": False}).status_code == 403
+    assert not calls
+    assert c.post(chat, json=data).json()["text"] == "Ответ"
+    url, body = calls[0]
+    assert url == "https://api.openai.com/v1/responses"
+    assert body["input"] == data["question"] and body["store"] is False
+    assert body["model"] == "gpt-6.3-astra"
+    assert (
+        c.post(
+            path + "/decision",
+            json={
+                "decision": "SELL",
+                "confirmed": True,
+                "version": 1,
+                "reason": "test",
+            },
+        ).status_code
+        == 200
+    )
+    assert (
+        c.post(
+            path + "/assistant",
+            json={"version": 2, "provider": "gpt", "paid_consent": True},
+        ).status_code
+        == 200
+    )
+    assert "Чайник" in calls[1][1]["input"] and "Кухня" not in calls[1][1]["input"]
+    assert c.get(path + "/actions").json()["active"]["listing_text"] is None

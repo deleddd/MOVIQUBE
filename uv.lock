@@ -303,6 +303,7 @@ dependencies = [
     { name = "argon2-cffi" },
     { name = "av" },
     { name = "fastapi" },
+    { name = "httpx" },
     { name = "numpy" },
     { name = "onnxruntime" },
     { name = "pillow" },
@@ -313,7 +314,6 @@ dependencies = [
 
 [package.dev-dependencies]
 dev = [
-    { name = "httpx" },
     { name = "mypy" },
     { name = "pytest" },
     { name = "ruff" },
@@ -324,6 +324,7 @@ requires-dist = [
     { name = "argon2-cffi", specifier = ">=23" },
     { name = "av", specifier = ">=19.1.0" },
     { name = "fastapi", specifier = ">=0.115,<1" },
+    { name = "httpx", specifier = ">=0.28,<0.29" },
     { name = "numpy", specifier = ">=2.5.5" },
     { name = "onnxruntime", specifier = ">=1.32.0" },
     { name = "pillow", specifier = ">=13.0.0" },
@@ -334,7 +335,6 @@ requires-dist = [
 
 [package.metadata.requires-dev]
 dev = [
-    { name = "httpx", specifier = "<0.29" },
     { name = "mypy" },
     { name = "pytest" },
     { name = "ruff" },

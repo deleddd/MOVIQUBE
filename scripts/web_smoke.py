@@ -147,6 +147,22 @@ try:
             click("stage")
             submit()
             page.locator(".badge").filter(has_text=stage).wait_for()
+        click("assistant")
+        fill("question", "Где лампа?")
+        page.locator("#ask .primary").click()
+        page.locator(".answer p").filter(has_text="Лампа").wait_for()
+        assert page.locator("#ask option[value=gpt]").is_disabled()
+        page.set_viewport_size({"width": 390, "height": 844})
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+        if os.getenv("TEST_QWEN"):
+            fill("question", "Как подписать коробки при переезде?")
+            page.locator("#ask .primary").click()
+            page.locator(".answer b").filter(has_text="Qwen3 1.7B").wait_for(
+                timeout=100000
+            )
+            assert page.locator(".answer p").last.inner_text().strip()
+            print(page.locator(".answer p").last.inner_text()[:180])
+        page.set_viewport_size({"width": 1280, "height": 800})
         if os.getenv("SCAN_PHOTO"):
             click("scans")
             click("newScan")
@@ -191,6 +207,15 @@ try:
         submit()
         page.locator('[data-action="decision"]').last.click()
         click("listing")
+        if os.getenv("TEST_QWEN"):
+            click("generateListing")
+            page.locator("#draftSuggestion p").wait_for(timeout=100000)
+            suggestion = page.locator("#draftSuggestion p").inner_text()
+            click("insertListing")
+            assert (
+                suggestion
+                and page.locator("textarea[name=text]").input_value() == suggestion
+            )
         fill("text", "Кресло")
         submit()
         page.locator('[data-action="decision"]').last.click()

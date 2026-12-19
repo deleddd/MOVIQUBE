@@ -11,11 +11,27 @@ services:
       interval: 2s
       timeout: 3s
       retries: 30
+  model-setup:
+    image: python:3.12-slim
+    command: ["python", "/install.py"]
+    volumes:
+      - ./scripts/qwen.py:/install.py:ro
+      - models:/models
+  assistant:
+    image: ghcr.io/ggml-org/llama.cpp@sha256:b5197d09c3a2c93bd2b8348b4e9c1080975213ed101f3af1b96276f27ab9a30b
+    depends_on:
+      model-setup:
+        condition: service_completed_successfully
+    volumes: ["models:/models:ro"]
+    command: ["-m", "/models/qwen3-1.7b.gguf", "--host", "0.0.0.0", "--port", "8080", "--ctx-size", "4096", "--parallel", "1", "--threads", "3", "--reasoning", "off", "--no-webui", "--log-disable"]
   api:
     build:
       context: .
     ports: ["127.0.0.1:8000:8000"]
     environment:
+      MOVIQUBE_LOCAL_AI: http://assistant:8080
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      MOVIQUBE_AI_USER_ID: ${MOVIQUBE_AI_USER_ID:-}
       PGHOST: db
       MOVIQUBE_PUBLIC_URL: ${MOVIQUBE_PUBLIC_URL:-}
       PGPORT: "5432"
@@ -30,3 +46,4 @@ services:
         condition: service_healthy
 volumes:
   data:
+  models:

@@ -599,3 +599,83 @@ progress::-webkit-progress-value {
   white-space: pre-wrap;
   margin: 8px 0;
 }
+.assistantLayout {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+.chat,
+.guide,
+#draftAI {
+  border: 1px solid var(--line);
+  padding: 22px;
+  border-radius: 18px;
+}
+.guide,
+#draftAI {
+  background: #f4f7ff;
+}
+.guide h2 {
+  font-size: 19px;
+}
+#messages {
+  max-height: 430px;
+  overflow: auto;
+  display: grid;
+  gap: 12px;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+#messages:empty,
+#replyStatus:empty,
+.engineState:empty {
+  display: none;
+}
+.question,
+.answer {
+  padding: 14px 18px;
+  border-radius: 15px;
+  max-width: 95%;
+}
+.question {
+  background: var(--blue);
+  color: white;
+  justify-self: end;
+}
+.answer {
+  background: #f0f4ff;
+  justify-self: start;
+}
+.answer b {
+  font-size: 13px;
+  color: var(--blue);
+}
+.answer p {
+  margin-top: 5px;
+}
+.prompts button {
+  font-size: 14px;
+  padding: 8px 11px;
+  background: #f4f7ff;
+  color: #2544ac;
+}
+.engine {
+  max-width: 100%;
+}
+.engineState {
+  flex: 1;
+  min-width: 110px;
+}
+@media (max-width: 800px) {
+  .assistantLayout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .chat,
+  .guide {
+    padding: 15px;
+  }
+  .prompts {
+    gap: 6px;
+  }
+}

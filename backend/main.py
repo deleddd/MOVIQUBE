@@ -10,6 +10,7 @@ from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 
 from . import (
+    assistant,
     auth,
     boxes,
     decisions,
@@ -40,6 +41,7 @@ async def lifespan(app: FastAPI):
 
 app = FastAPI(title="MOVIQUBE", lifespan=lifespan)
 for router in (
+    assistant.router,
     auth.router,
     listings.router,
     projects.router,
